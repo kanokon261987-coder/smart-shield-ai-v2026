@@ -99,7 +99,7 @@ export default function App() {
     const resolvedLanguage = targetLanguage.trim() || 'th';
 
     try {
-      const res = await fetch('/api/smart-shield', {
+      const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -111,7 +111,14 @@ export default function App() {
         }),
       });
 
-      const data = (await res.json()) as AnalyzeResponse;
+      const data = (await res.json().catch(() => null)) as AnalyzeResponse | null;
+      if (!data) {
+        throw new Error(
+          res.ok
+            ? 'The analysis service returned an invalid response.'
+            : `The analysis service returned an error (${res.status}).`,
+        );
+      }
       if (!res.ok || !data.success || !data.report) {
         throw new Error(data.error || 'Failed to complete threat analysis.');
       }
